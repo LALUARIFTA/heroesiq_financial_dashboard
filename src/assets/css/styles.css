@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbars, motion, and interaction utilities for the dashboard. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D6D3CD; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #4F46E5; }
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes barGrow {
+  from { transform: scaleY(0.05); }
+  to { transform: scaleY(1); }
+}
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+}
+@keyframes drawWave { to { stroke-dashoffset: 0; } }
+
+.animate-stagger-1 { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+.animate-stagger-2 { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+.animate-stagger-3 { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both; }
+.animate-stagger-4 { animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both; }
+.bar-origin-bottom { transform-origin: bottom; animation: barGrow 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.saas-transition { transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.wave-path { stroke-dasharray: 450; stroke-dashoffset: 450; animation: drawWave 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}

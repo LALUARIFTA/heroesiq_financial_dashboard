@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeroesIQ — Intelligent Wealth & Portfolio Control</title>
+  <meta name="description" content="HeroesIQ financial dashboard — interactive frontend demo with local-only sample data." />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <!-- Google Fonts: Plus Jakarta Sans & Inter for crisp geometric typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+</head>
+
+  <a href="#mainScrollContainer" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-white focus:text-brand-primary focus:px-4 focus:py-2 focus:rounded-full focus:shadow-pill">Langsung ke konten utama</a>
+<body class="bg-canvas-outer text-slate-900 antialiased selection:bg-brand-primary selection:text-white min-h-screen lg:h-screen lg:overflow-hidden p-2 sm:p-4 lg:p-6 flex items-center justify-center">
+
+  <!-- =====================================================================
+       MAIN APPLICATION SHELL (1:1 Outer Rounded Alabaster Frame)
+       ===================================================================== -->
+  <div class="w-full max-w-[1440px] lg:h-[calc(100vh-3rem)] bg-canvas-shell rounded-[28px] sm:rounded-[38px] shadow-shell border border-white/80 flex flex-col overflow-hidden relative">
+
+    <!-- ===================================================================
+         EXPANDABLE SLIDEBAR DRAWER (Toggled by Top-Left '≡' Hamburger Button)
+         =================================================================== -->
+    <div id="slidebarBackdrop" onclick="closeSlidebarDrawer()" class="fixed inset-0 bg-slate-950/30 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-200"></div>
+
+    <aside id="expandableSlidebar" class="fixed lg:absolute top-0 left-0 bottom-0 w-72 bg-[#F7F6F3] border-r border-white/90 shadow-2xl z-50 -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-5 select-none">
+      <!-- Top Brand & Close Header -->
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-200/70">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white shadow-pill flex items-center justify-center">
+              <svg width="19" height="19" viewBox="0 0 22 22" fill="none">
+                <circle cx="5.5" cy="14.5" r="3" fill="#F59E0B" />
+                <rect x="10.5" y="6" width="3.5" height="9.5" rx="1.2" fill="#4F46E5" />
+                <rect x="15.5" y="4" width="3.8" height="14" rx="1.2" fill="#111827" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-[17px] tracking-tight font-bold text-slate-900 leading-none">
+                Heroes<span class="text-brand-primary">IQ</span>
+              </div>
+              <span id="slidebarWorkspaceTag" class="text-[10px] font-semibold text-slate-400">Principal Workspace</span>
+            </div>
+          </div>
+          <button onclick="closeSlidebarDrawer()" class="w-8 h-8 rounded-full bg-canvas-card hover:bg-white text-slate-600 flex items-center justify-center shadow-sm saas-transition" title="Close Slidebar">
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Net Worth Summary Card inside Slidebar -->
+        <div class="mt-4 bg-brand-dark text-white rounded-[20px] p-3.5 shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between text-[10px] text-indigo-200 font-semibold uppercase tracking-wider">
+            <span>Net Liquidity</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/10 text-brand-amber">+11.5%</span>
+          </div>
+          <p id="slidebarNetLiquidity" class="text-lg font-bold tracking-tight mt-1">$157.832,00</p>
+          <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-indigo-200">
+            <span id="slidebarActiveCardsCount">3 Active Wallets</span>
+            <button onclick="switchMainTab('wallets'); closeSlidebarDrawer();" class="text-white font-semibold hover:underline">Manage →</button>
+          </div>
+        </div>
+
+        <!-- Slidebar Navigation Links (All Main Views + All 5 Rail Modules) -->
+        <div class="mt-4 space-y-1">
+          <p class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Core Views</p>
+
+          <button onclick="openRailModule('dashboard'); closeSlidebarDrawer();" id="snav-dashboard" class="snav-item w-full flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19.5v-9z"/></svg>
+              <span>1:1 Main Dashboard</span>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/20">Home</span>
+          </button>
+
+          <button onclick="switchMainTab('activity'); closeSlidebarDrawer();" id="snav-activity" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path stroke-linecap="round" d="M8 9h8M8 13h8M8 17h5"/></svg>
+              <span>Activity Deep-Dive</span>
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400">3 Streams</span>
+          </button>
+
+          <button onclick="switchMainTab('wallets'); closeSlidebarDrawer();" id="snav-wallets" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path stroke-linecap="round" d="M3 10h18"/></svg>
+              <span>Wallets & Cards</span>
+            </span>
+            <span id="snavWalletsBadge" class="text-[10px] font-semibold bg-indigo-50 text-brand-primary px-2 py-0.5 rounded-full">3</span>
+          </button>
+
+          <p class="px-2.5 pt-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Slidebar Rail Tools</p>
+
+          <button onclick="openRailModule('search'); closeSlidebarDrawer();" id="snav-search" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+              <span>Smart Search Explorer</span>
+            </span>
+            <kbd class="text-[10px] px-1.5 py-0.5 rounded bg-canvas-card text-slate-500 font-mono">/</kbd>
+          </button>
+
+          <button onclick="openRailModule('shared'); closeSlidebarDrawer();" id="snav-shared" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path stroke-linecap="round" d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg>
+              <span>Shared Ledger & Split</span>
+            </span>
+            <span id="snavSharedBadge" class="text-[10px] font-semibold bg-indigo-50 text-brand-primary px-2 py-0.5 rounded-full">3 Pools</span>
+          </button>
+
+          <button onclick="openRailModule('calendar'); closeSlidebarDrawer();" id="snav-calendar" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-amber" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <span>Financial Calendar & Bills</span>
+            </span>
+            <span id="snavCalendarBadge" class="text-[10px] font-semibold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">4 Due</span>
+          </button>
+
+          <button onclick="openRailModule('watchlist'); closeSlidebarDrawer();" id="snav-watchlist" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-amber" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polygon stroke-linejoin="round" points="12 3 14.8 8.6 21 9.5 16.5 13.9 17.6 20 12 17.1 6.4 20 7.5 13.9 3 9.5 9.2 8.6 12 3"/></svg>
+              <span>Starred & Watchlist</span>
+            </span>
+            <span id="snavWatchlistBadge" class="text-[10px] font-semibold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">★</span>
+          </button>
+
+          <button onclick="openRailModule('security'); closeSlidebarDrawer();" id="snav-security" class="snav-item w-full flex items-center justify-between px-3 py-2 rounded-2xl hover:bg-white text-slate-700 text-xs font-medium saas-transition">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-brand-emerald" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/></svg>
+              <span>Security Vault & Logs</span>
+            </span>
+            <span class="text-[10px] font-semibold bg-emerald-50 text-brand-emerald px-2 py-0.5 rounded-full">Protected</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Slidebar Footer: Session Switcher & Reset -->
+      <div class="pt-3 border-t border-slate-200/70 space-y-2">
+        <button onclick="openSessionModal(); closeSlidebarDrawer();" class="w-full flex items-center justify-between px-3 py-2 rounded-2xl bg-canvas-card hover:bg-white text-xs font-semibold text-slate-700 saas-transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand-rose" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l-5-5 5-5M5 12h12"/></svg>
+            <span>Workspace & PIN Lock</span>
+          </span>
+          <span class="text-[10px] text-slate-400">Switch</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         STICKY TOP NAVIGATION BAR (1:1 Match with Logo, Center Pills, Right Icons)
+         =================================================================== -->
+    <header class="sticky top-0 z-30 bg-canvas-shell/95 backdrop-blur-md px-4 sm:px-7 pt-4 pb-3 flex items-center justify-between gap-3 border-b border-transparent">
+      
+      <!-- Left: Custom SVG Logo Badge + HeroesIQ Brand Name -->
+      <div class="flex items-center gap-3.5 shrink-0">
+        <!-- Mobile Sidebar Trigger -->
+        <button id="mobileMenuBtn" onclick="toggleSlidebarDrawer()" class="lg:hidden w-10 h-10 rounded-full bg-canvas-card hover:bg-white flex items-center justify-center text-slate-700 shadow-pill saas-transition" title="Open Slidebar Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+        </button>
+
+        <!-- 1:1 Circular White Logo Button -->
+        <button onclick="openRailModule('dashboard')" class="w-11 h-11 rounded-full bg-white shadow-pill flex items-center justify-center hover:scale-105 saas-transition group" title="HeroesIQ Home">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:rotate-6 saas-transition">
+            <circle cx="5.5" cy="14.5" r="3" fill="#F59E0B" />
+            <rect x="10.5" y="6" width="3.5" height="9.5" rx="1.2" fill="#4F46E5" />
+            <rect x="15.5" y="4" width="3.8" height="14" rx="1.2" fill="#111827" />
+          </svg>
+        </button>
+
+        <!-- Brand Wordmark: HeroesIQ -->
+        <a href="#dashboard" onclick="openRailModule('dashboard'); return false;" class="text-[19px] tracking-tight font-semibold text-slate-900 flex items-center select-none">
+          <span>Heroes</span><span class="text-brand-primary font-bold">IQ</span>
+        </a>
+      </div>
+
+      <!-- Center: 4 Navigation Pills (Dashboard, Activity, Wallets v, Settings) -->
+      <nav class="hidden md:flex items-center gap-2.5">
+        <!-- 1. Dashboard Pill -->
+        <button id="nav-dashboard" onclick="openRailModule('dashboard')" class="nav-pill bg-white text-slate-900 rounded-full pl-1.5 pr-4 py-1.5 shadow-pill flex items-center gap-2.5 text-[13px] font-semibold saas-transition">
+          <span class="nav-icon-box w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center saas-transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5v9a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 19.5v-9z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 21V14h6v7"/>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+
+        <!-- 2. Activity Pill -->
+        <button id="nav-activity" onclick="switchMainTab('activity')" class="nav-pill bg-canvas-card hover:bg-white/80 text-slate-600 rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 text-[13px] font-medium saas-transition">
+          <span class="nav-icon-box w-7 h-7 rounded-full bg-white text-slate-700 flex items-center justify-center shadow-sm saas-transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="3"/>
+              <path stroke-linecap="round" d="M8 9h8M8 13h8M8 17h5"/>
+            </svg>
+          </span>
+          <span>Activity</span>
+        </button>
+
+        <!-- 3. Wallets Pill with Interactive Sub-Menu Dropdown -->
+        <div class="relative" id="walletsDropdownContainer">
+          <button id="nav-wallets" onclick="toggleWalletsMenu(event)" class="nav-pill bg-canvas-card hover:bg-white/80 text-slate-600 rounded-full pl-1.5 pr-3.5 py-1.5 flex items-center gap-2.5 text-[13px] font-medium saas-transition">
+            <span class="nav-icon-box w-7 h-7 rounded-full bg-white text-slate-700 flex items-center justify-center shadow-sm saas-transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="6" width="18" height="13" rx="3"/>
+                <path stroke-linecap="round" d="M3 10h18"/>
+                <circle cx="16.5" cy="14.5" r="1" fill="currentColor"/>
+              </svg>
+            </span>
+            <span id="activeWalletLabel">Wallets</span>
+            <svg id="walletsChevron" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+
+          <!-- Wallets Sub-Menu Dropdown (Dynamically rendered from appState.wallets) -->
+          <div id="walletsMenu" onclick="event.stopPropagation()" class="hidden absolute left-0 mt-2.5 w-72 bg-white rounded-[22px] shadow-xl border border-slate-100 p-2.5 z-50 animate-stagger-1">
+            <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Connected Wallets</span>
+              <span id="dropdownWalletCount" class="text-[11px] font-semibold text-brand-primary bg-indigo-50 px-2 py-0.5 rounded-full">3 Active</span>
+            </div>
+            <div id="walletsDropdownList" class="py-1.5 space-y-1 max-h-56 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+            <div class="pt-1.5 border-t border-slate-100 flex gap-1.5">
+              <button onclick="switchMainTab('wallets'); closeAllDropdowns();" class="flex-1 text-center py-2 text-xs font-semibold text-brand-primary hover:bg-indigo-50 rounded-xl saas-transition">
+                All Wallets
+              </button>
+              <button onclick="openAddCardModal('wallet'); closeAllDropdowns();" class="px-3 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-brand-primary rounded-xl saas-transition">
+                + New Card
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Settings Pill -->
+        <button id="nav-settings" onclick="switchMainTab('settings')" class="nav-pill bg-canvas-card hover:bg-white/80 text-slate-600 rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 text-[13px] font-medium saas-transition">
+          <span class="nav-icon-box w-7 h-7 rounded-full bg-white text-slate-700 flex items-center justify-center shadow-sm saas-transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+            </svg>
+          </span>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Right: Mail Icon, Bell Notification, & HD User Avatar -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <!-- Mail Icon Button -->
+        <button onclick="openMessagesModal()" class="w-10 h-10 rounded-full bg-canvas-card hover:bg-white flex items-center justify-center text-slate-700 hover:text-brand-primary relative saas-transition" title="Advisor Inbox Messages">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l9 6 9-6"/>
+          </svg>
+          <span id="mailUnreadDot" class="w-2 h-2 rounded-full bg-brand-primary absolute top-2.5 right-2.5 ring-2 ring-canvas-card"></span>
+        </button>
+
+        <!-- Bell Notification Button with Dropdown -->
+        <div class="relative" id="notifDropdownContainer">
+          <button onclick="toggleNotifications(event)" class="w-10 h-10 rounded-full bg-canvas-card hover:bg-white flex items-center justify-center text-slate-700 hover:text-brand-primary relative saas-transition" title="Notifications">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+            <span id="notifBadgeDot" class="w-2 h-2 rounded-full bg-brand-amber absolute top-2.5 right-2.5 ring-2 ring-canvas-card"></span>
+          </button>
+
+          <!-- Notifications Popover -->
+          <div id="notifMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2.5 w-80 bg-white rounded-[24px] shadow-xl border border-slate-100 p-4 z-50 animate-stagger-1">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+              <span class="text-xs font-bold text-slate-900">Real-Time Alerts</span>
+              <button onclick="clearNotifications()" class="text-[11px] font-semibold text-brand-primary hover:underline">Mark all read</button>
+            </div>
+            <div class="divide-y divide-slate-100 max-h-60 overflow-y-auto my-1" id="notifList">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- User Profile Avatar (1:1 Match with top-right portrait) -->
+        <button onclick="openSessionModal()" class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white shadow-md hover:ring-brand-primary saas-transition shrink-0" title="Uzui Tengen — Workspace & Profile">
+          <img
+            id="topProfileAvatar"
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
+            alt="Uzui Profile"
+            class="w-full h-full object-cover"
+            onerror="this.onerror=null;this.src='https://placehold.co/100x100/4F46E5/FFFFFF?text=UZ';"
+          />
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         MAIN WORKSPACE BODY (Left Floating Sidebar Rail + Scrollable Content)
+         =================================================================== -->
+    <div class="flex-1 flex overflow-hidden px-4 sm:px-7 pb-5 pt-2 gap-4 lg:gap-6 relative">
+
+      <!-- =================================================================
+           LEFT FLOATING SIDEBAR RAIL (100% 1:1 Visual Match + Full Module Switching)
+           ================================================================= -->
+      <aside id="leftSidebarRail" class="hidden lg:flex w-12 shrink-0 flex-col items-center justify-between py-1 select-none z-20">
+        
+        <!-- 1. Top Circular 3-Line Hamburger Button ('≡') -> Opens Expandable Slidebar Drawer -->
+        <button onclick="toggleSlidebarDrawer()" class="w-11 h-11 rounded-full bg-canvas-card hover:bg-white text-slate-700 hover:text-brand-primary flex items-center justify-center shadow-sm saas-transition relative group" title="Open Slidebar Navigation Drawer">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M5 8h14M5 12h14M5 16h14"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+            Slidebar Menu
+          </span>
+        </button>
+
+        <!-- 2. Middle Vertical Pill Group (Outer #EFECE7 capsule + Inner #FFFFFF capsule with 5 icons) -->
+        <div class="bg-canvas-card p-1.5 rounded-full shadow-inner">
+          <div class="bg-white rounded-full py-2.5 px-1.5 flex flex-col items-center gap-3 shadow-pill">
+            
+            <!-- Icon 1: Search Explorer Module -->
+            <button onclick="openRailModule('search')" id="rail-search" class="rail-btn w-8 h-8 rounded-full hover:bg-indigo-50 text-slate-600 hover:text-brand-primary flex items-center justify-center saas-transition relative group" title="Smart Search & Command Explorer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/>
+                <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-12 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+                Smart Search (/)
+              </span>
+            </button>
+
+            <!-- Icon 2: Shared Ledger & Team Split Module -->
+            <button onclick="openRailModule('shared')" id="rail-shared" class="rail-btn w-8 h-8 rounded-full hover:bg-indigo-50 text-slate-600 hover:text-brand-primary flex items-center justify-center saas-transition relative group" title="Shared Ledger & Split Pools">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="18" cy="5" r="2.5"/>
+                <circle cx="6" cy="12" r="2.5"/>
+                <circle cx="18" cy="19" r="2.5"/>
+                <path stroke-linecap="round" d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/>
+              </svg>
+              <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-12 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+                Shared Ledger & Split
+              </span>
+            </button>
+
+            <!-- Icon 3: Financial Calendar & Recurring Bills Module -->
+            <button onclick="openRailModule('calendar')" id="rail-calendar" class="rail-btn w-8 h-8 rounded-full hover:bg-indigo-50 text-slate-600 hover:text-brand-primary flex items-center justify-center saas-transition relative group" title="Financial Calendar & Scheduled Bills">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="3"/>
+                <path stroke-linecap="round" d="M16 3v4M8 3v4M3 10h18"/>
+              </svg>
+              <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-12 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+                Calendar & Bills
+              </span>
+            </button>
+
+            <!-- Icon 4: Starred Transactions & Asset Watchlist Module -->
+            <button onclick="openRailModule('watchlist')" id="rail-watchlist" class="rail-btn w-8 h-8 rounded-full hover:bg-indigo-50 text-slate-600 hover:text-brand-primary flex items-center justify-center saas-transition relative group" title="Starred & Asset Watchlist">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <polygon stroke-linejoin="round" points="12 3 14.8 8.6 21 9.5 16.5 13.9 17.6 20 12 17.1 6.4 20 7.5 13.9 3 9.5 9.2 8.6 12 3"/>
+              </svg>
+              <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-12 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+                Favorites & Watchlist
+              </span>
+            </button>
+
+            <!-- Icon 5: Security Vault & Audit Log Module -->
+            <button onclick="openRailModule('security')" id="rail-security" class="rail-btn w-8 h-8 rounded-full hover:bg-indigo-50 text-slate-600 hover:text-brand-primary flex items-center justify-center saas-transition relative group" title="Security Vault & Card Controls">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/>
+              </svg>
+              <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-12 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+                Security Vault & Logs
+              </span>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- 3. Bottom Circular Logout / Workspace Session Button -->
+        <button onclick="openSessionModal()" class="w-11 h-11 rounded-full bg-canvas-card hover:bg-rose-50 text-slate-700 hover:text-brand-rose flex items-center justify-center shadow-sm saas-transition relative group" title="Workspace Switcher, PIN Lock & Data Reset">
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 17l-5-5 5-5M5 12h12"/>
+          </svg>
+          <span class="pointer-events-none opacity-0 group-hover:opacity-100 absolute left-14 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md saas-transition z-40">
+            Session & PIN Lock
+          </span>
+        </button>
+      </aside>
+
+      <!-- =================================================================
+           MAIN INDEPENDENT SCROLLABLE CONTENT CONTAINER
+           ================================================================= -->
+      <main id="mainScrollContainer" class="flex-1 overflow-y-auto pr-0.5 sm:pr-1.5 space-y-5">
+
+        <!-- ===============================================================
+             HERO HEADER ROW: "Welcome back, Uzui!" + Filters / Exports / + Add card
+             =============================================================== -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1 animate-stagger-1">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 id="pageHeroTitle" class="text-[26px] sm:text-[32px] font-semibold text-slate-900 tracking-tight leading-tight">
+                Welcome back, Uzui!
+              </h1>
+              <!-- Active Module Pill Indicator with 1-Click Return to 1:1 Dashboard -->
+              <button id="activeViewBadge" onclick="openRailModule('dashboard')" class="hidden items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-100 hover:bg-brand-primary text-brand-primary hover:text-white saas-transition">
+                <span id="activeViewBadgeText">Live View</span>
+                <span>• Back to 1:1 Dashboard ✕</span>
+              </button>
+            </div>
+            <p id="pageHeroSubtitle" class="text-[13.5px] text-slate-400 mt-0.5">
+              Control your investment, income, and expenses.
+            </p>
+          </div>
+
+          <!-- Top-Right Action Pill Buttons (1:1 Match: Filters, Exports, + Add card) -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Filters Button -->
+            <button onclick="toggleFilterToolbar()" id="topFilterBtn" class="bg-white hover:bg-slate-50 text-slate-800 px-5 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 shadow-pill border border-white saas-transition">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <polygon stroke-linejoin="round" points="3 4 21 4 14 12.5 14 19 10 21 10 12.5 3 4"/>
+              </svg>
+              <span>Filters</span>
+            </button>
+
+            <!-- Exports Button with Format Dropdown -->
+            <div class="relative">
+              <button onclick="toggleExportMenu(event)" class="bg-white hover:bg-slate-50 text-slate-800 px-5 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 shadow-pill border border-white saas-transition">
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-3.5-3.5M12 15l3.5-3.5M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/>
+                </svg>
+                <span>Exports</span>
+              </button>
+              <div id="exportMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 p-1.5 z-50 animate-stagger-1">
+                <button onclick="exportTransactionsCSV(); closeAllDropdowns();" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                  <span>Export Ledger (.CSV)</span>
+                  <span class="text-[10px] text-brand-primary font-bold">Excel</span>
+                </button>
+                <button onclick="exportFullJSON(); closeAllDropdowns();" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                  <span>Full Vault Backup (.JSON)</span>
+                  <span class="text-[10px] text-brand-emerald font-bold">All Data</span>
+                </button>
+                <button onclick="sharePortfolioReport(); closeAllDropdowns();" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold text-slate-700">
+                  <span>Copy Summary Snapshot</span>
+                  <span class="text-[10px] text-slate-400">Clipboard</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- + Add card Primary CTA Button (Royal Indigo replacing orange) -->
+            <button onclick="openAddCardModal('transaction')" class="bg-brand-primary hover:bg-indigo-700 active:scale-[0.98] text-white px-5 py-2.5 rounded-full text-[13px] font-semibold flex items-center gap-2 shadow-indigo-glow saas-transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>Add card</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             COLLAPSIBLE QUICK FILTER & SEARCH BAR (Toggled by "Filters")
+             =============================================================== -->
+        <div id="advancedFilterDrawer" class="hidden bg-canvas-card rounded-[24px] p-4 border border-white/80 animate-stagger-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+            <div class="lg:col-span-2 relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input
+                type="text"
+                id="globalSearchInput"
+                oninput="handleSearchAndFilter()"
+                placeholder="Search counterparty name, #ID, or date..."
+                class="w-full pl-10 pr-4 py-2 rounded-full bg-white text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-primary shadow-sm"
+              />
+            </div>
+
+            <select id="filterStatusSelect" onchange="handleSearchAndFilter()" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-primary shadow-sm cursor-pointer">
+              <option value="ALL">All Statuses</option>
+              <option value="Completed">• Completed</option>
+              <option value="Pending">• Pending</option>
+              <option value="Failed">• Failed</option>
+            </select>
+
+            <select id="filterCategorySelect" onchange="handleSearchAndFilter()" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-primary shadow-sm cursor-pointer">
+              <option value="ALL">All Categories</option>
+              <option value="Receipts">Receipts (Inflow)</option>
+              <option value="Contributions">Contributions</option>
+              <option value="Owes">Owes (Liabilities)</option>
+            </select>
+
+            <div class="flex items-center gap-2">
+              <button onclick="clearAllFilters()" class="flex-1 py-2 px-3 rounded-full bg-white hover:bg-slate-100 text-xs font-semibold text-slate-600 shadow-sm saas-transition">
+                Clear Filters
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===============================================================
+             PRIMARY 12-COLUMN DASHBOARD BENTO GRID (100% 1:1 Visual Clone)
+             =============================================================== -->
+        <div id="dashboardGridView" class="grid grid-cols-12 gap-5 pb-2">
+
+          <!-- =============================================================
+               LEFT COLUMN (5/12 width on lg): Summary + 2 Average Cards + Business Prompt
+               ============================================================= -->
+          <div id="leftColumnWrapper" class="col-span-12 lg:col-span-5 flex flex-col gap-4 animate-stagger-2">
+
+            <!-- 1. SUMMARY CARD -->
+            <section class="bg-canvas-card rounded-[28px] p-5 flex flex-col justify-between">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between">
+                <div>
+                  <h2 class="text-[16px] font-semibold text-slate-900 leading-snug">Summary</h2>
+                  <p class="text-[12px] text-slate-400 mt-0.5">Track your performance.</p>
+                </div>
+
+                <!-- Interactive Timeframe Pill Dropdown (Weekly v) -->
+                <div class="relative">
+                  <button onclick="toggleSummaryDropdown(event)" id="summaryPeriodBtn" class="bg-white hover:bg-slate-50 px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-slate-800 flex items-center gap-1.5 shadow-pill saas-transition">
+                    <span id="summaryPeriodText">Weekly</span>
+                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                  </button>
+                  <div id="summaryPeriodMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1.5 w-32 bg-white rounded-2xl shadow-xl border border-slate-100 p-1 z-30">
+                    <button onclick="setSummaryTimeframe('Weekly')" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-indigo-50 text-xs font-semibold text-slate-700">Weekly</button>
+                    <button onclick="setSummaryTimeframe('Monthly')" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-indigo-50 text-xs font-semibold text-slate-700">Monthly</button>
+                    <button onclick="setSummaryTimeframe('Yearly')" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-indigo-50 text-xs font-semibold text-slate-700">Yearly</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inner White Surface Card -->
+              <div class="bg-white rounded-[24px] pt-5 px-5 pb-3 mt-4 shadow-sm flex flex-col justify-between">
+                
+                <!-- Top Dual KPI Row (Total income | Total paid) -->
+                <div class="grid grid-cols-2 divide-x divide-slate-100">
+                  <!-- Total income -->
+                  <div class="pr-3 flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-[#F4F2EE] flex items-center justify-center text-slate-800 shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 7L7 17M7 17h8M7 17V9"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-slate-400 font-medium leading-none">Total income</p>
+                      <p id="statTotalIncome" class="text-[18px] sm:text-[21px] font-bold text-slate-900 tracking-tight mt-1 truncate">
+                        12.135,00
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Total paid -->
+                  <div class="pl-4 flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-[#F4F2EE] flex items-center justify-center text-slate-800 shrink-0">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-5 5m5-5l5 5"/>
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-[11px] text-slate-400 font-medium leading-none">Total paid</p>
+                      <p id="statTotalPaid" class="text-[18px] sm:text-[21px] font-bold text-slate-900 tracking-tight mt-1 truncate">
+                        8.873,00
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 11-Bar Rounded Vertical Pill Chart (1:1 Proportions & Heights; Clickable to toggle active bars) -->
+                <div class="mt-6 pt-2">
+                  <div id="summaryBarsContainer" class="h-[138px] flex items-end justify-between gap-2 sm:gap-2.5 px-0.5">
+                    <!-- Rendered dynamically via JS -->
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- 2. TWO MINI AVERAGE CARDS ROW (Weekly average & Annual average) -->
+            <div class="grid grid-cols-2 gap-4">
+              <!-- Left: Weekly average -->
+              <div onclick="openBenchmarkModal('weekly')" class="bg-canvas-card hover:bg-[#E9E5DF] rounded-[24px] p-4 flex flex-col justify-between min-h-[130px] cursor-pointer saas-transition group" title="Click to inspect or adjust Weekly Benchmark">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-700 group-hover:text-brand-primary saas-transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/>
+                    </svg>
+                  </span>
+                  <span class="text-[12px] font-medium text-slate-700">Weekly average</span>
+                </div>
+
+                <div class="mt-3">
+                  <div class="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                    <svg class="w-3.5 h-3.5 text-slate-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10m0 0V9m0 8H9"/>
+                    </svg>
+                    <span id="weeklyAvgDelta">-11.5%</span>
+                  </div>
+                  <p id="statWeeklyAvg" class="text-[20px] sm:text-[21px] font-bold text-slate-900 tracking-tight mt-0.5">
+                    25.460,00
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right: Annual average -->
+              <div onclick="openBenchmarkModal('annual')" class="bg-canvas-card hover:bg-[#E9E5DF] rounded-[24px] p-4 flex flex-col justify-between min-h-[130px] cursor-pointer saas-transition group" title="Click to inspect or adjust Annual Benchmark">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-700 group-hover:text-brand-primary saas-transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 2h12M6 22h12M7 2v4a5 5 0 005 5 5 5 0 005-5V2M7 22v-4a5 5 0 015-5 5 5 0 015 5v4"/>
+                    </svg>
+                  </span>
+                  <span class="text-[12px] font-medium text-slate-700">Annual average</span>
+                </div>
+
+                <div class="mt-3">
+                  <div class="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                    <svg class="w-3.5 h-3.5 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7m0 0H9m8 0v8"/>
+                    </svg>
+                    <span id="annualAvgDelta">+11.5%</span>
+                  </div>
+                  <p id="statAnnualAvg" class="text-[20px] sm:text-[21px] font-bold text-slate-900 tracking-tight mt-0.5">
+                    25.460,00
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. BOTTOM PROMPT CARD ("How is your business management going?") -->
+            <div id="businessPromptCard" class="bg-canvas-card rounded-[24px] p-2 saas-transition">
+              <div class="bg-white rounded-[20px] px-5 py-3.5 flex items-center justify-between shadow-sm">
+                <div onclick="openFeedbackPulseModal()" class="cursor-pointer group">
+                  <p class="text-[14px] font-semibold text-slate-900 leading-snug max-w-[195px] group-hover:text-brand-primary saas-transition">
+                    How is your business management going?
+                  </p>
+                </div>
+                <button onclick="dismissBusinessPrompt()" class="w-9 h-9 rounded-full bg-[#F4F2EE] hover:bg-indigo-50 text-slate-700 hover:text-brand-primary flex items-center justify-center shrink-0 saas-transition" title="Dismiss or Rate">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- =============================================================
+               RIGHT COLUMN (7/12 width on lg): Activity (3 Wave Cards) + Transactions History Table
+               ============================================================= -->
+          <div id="rightColumnWrapper" class="col-span-12 lg:col-span-7 flex flex-col gap-4 animate-stagger-3">
+
+            <!-- 1. ACTIVITY SECTION (Receipts, Contributions, Owes) -->
+            <section id="activitySectionCard" class="bg-canvas-card rounded-[28px] p-5">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between">
+                <div>
+                  <h2 class="text-[16px] font-semibold text-slate-900 leading-snug">Activity</h2>
+                  <p class="text-[12px] text-slate-400 mt-0.5">Track your activity.</p>
+                </div>
+
+                <!-- Two Circular White Icon Buttons (Sliders & Expand Arrow) -->
+                <div class="flex items-center gap-2">
+                  <button onclick="filterByCategoryCycle()" class="w-9 h-9 rounded-full bg-white hover:bg-indigo-50 text-slate-700 hover:text-brand-primary shadow-pill flex items-center justify-center saas-transition" title="Cycle Activity Stream Filter">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" d="M4 8h9M17 8h3M4 16h3M11 16h9"/>
+                      <circle cx="15" cy="8" r="2"/>
+                      <circle cx="9" cy="16" r="2"/>
+                    </svg>
+                  </button>
+                  <button onclick="switchMainTab('activity')" class="w-9 h-9 rounded-full bg-white hover:bg-indigo-50 text-slate-700 hover:text-brand-primary shadow-pill flex items-center justify-center saas-transition" title="Expand Activity Deep-Dive">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3 Inner Sub-Cards Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4">
+                
+                <!-- Sub-Card 1: Receipts (White Card with Royal Indigo Wave) -->
+                <div onclick="filterTransactionsByCategory('Receipts')" class="bg-white rounded-[22px] p-4 flex flex-col justify-between h-[196px] shadow-sm hover:shadow-card-hover cursor-pointer saas-transition relative overflow-hidden group">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-full bg-[#F4F2EE] group-hover:bg-indigo-50 text-slate-800 group-hover:text-brand-primary flex items-center justify-center saas-transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                          <rect x="4" y="4" width="16" height="16" rx="3"/>
+                          <path stroke-linecap="round" d="M8 10h8M8 14h5"/>
+                        </svg>
+                      </span>
+                      <span class="text-[13px] font-semibold text-slate-900">Receipts</span>
+                    </div>
+                  </div>
+
+                  <div class="my-1 z-10">
+                    <div class="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                      <svg class="w-3.5 h-3.5 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7m0 0H9m8 0v8"/>
+                      </svg>
+                      <span>+11.5%</span>
+                    </div>
+                    <p id="statReceiptsVal" class="text-[19px] font-bold text-slate-900 tracking-tight mt-0.5">
+                      120.560,00
+                    </p>
+                  </div>
+
+                  <!-- 1:1 Smooth Multi-Peak SVG Wave Chart -->
+                  <div class="h-14 -mx-4 -mb-4 relative">
+                    <svg viewBox="0 0 200 65" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="receiptsGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.24"/>
+                          <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.0"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M 0,44 Q 10,36 18,45 T 34,28 T 52,38 T 70,34 T 88,43 T 106,36 T 124,41 T 142,22 T 160,29 T 178,16 T 200,34 L 200,65 L 0,65 Z" fill="url(#receiptsGrad)"/>
+                      <path class="wave-path" d="M 0,44 Q 10,36 18,45 T 34,28 T 52,38 T 70,34 T 88,43 T 106,36 T 124,41 T 142,22 T 160,29 T 178,16 T 200,34" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Sub-Card 2: Contributions (White Card with Electric Violet/Indigo Wave) -->
+                <div onclick="filterTransactionsByCategory('Contributions')" class="bg-white rounded-[22px] p-4 flex flex-col justify-between h-[196px] shadow-sm hover:shadow-card-hover cursor-pointer saas-transition relative overflow-hidden group">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-[#F4F2EE] group-hover:bg-indigo-50 text-slate-800 group-hover:text-brand-primary flex items-center justify-center saas-transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9l6.5 6.5A9 9 0 1112 3z"/>
+                      </svg>
+                    </span>
+                    <span class="text-[13px] font-semibold text-slate-900">Contributions</span>
+                  </div>
+
+                  <div class="my-1 z-10">
+                    <div class="flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                      <svg class="w-3.5 h-3.5 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7m0 0H9m8 0v8"/>
+                      </svg>
+                      <span>+4.5%</span>
+                    </div>
+                    <p id="statContributionsVal" class="text-[19px] font-bold text-slate-900 tracking-tight mt-0.5">
+                      37.272,00
+                    </p>
+                  </div>
+
+                  <!-- 1:1 Smooth Multi-Peak SVG Wave Chart -->
+                  <div class="h-14 -mx-4 -mb-4 relative">
+                    <svg viewBox="0 0 200 65" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="contribGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#6366F1" stop-opacity="0.24"/>
+                          <stop offset="100%" stop-color="#6366F1" stop-opacity="0.0"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M 0,46 Q 12,34 22,40 T 42,24 T 62,38 T 82,30 T 102,42 T 122,32 T 142,40 T 162,23 T 182,42 T 200,36 L 200,65 L 0,65 Z" fill="url(#contribGrad)"/>
+                      <path class="wave-path" d="M 0,46 Q 12,34 22,40 T 42,24 T 62,38 T 82,30 T 102,42 T 122,32 T 142,40 T 162,23 T 182,42 T 200,36" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Sub-Card 3: Owes (Deep Obsidian Indigo #1E1B4B Dark Card with Amber Gold Wave) -->
+                <div onclick="filterTransactionsByCategory('Owes')" class="bg-brand-dark text-white rounded-[22px] p-4 flex flex-col justify-between h-[196px] shadow-lg shadow-indigo-950/20 hover:scale-[1.01] cursor-pointer saas-transition relative overflow-hidden group">
+                  <div class="flex items-center gap-2 z-10">
+                    <span class="w-7 h-7 rounded-full bg-white/15 text-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path stroke-linecap="round" d="M12 8v8M9.5 10.5C9.5 9.5 10.5 9 12 9s2.5.5 2.5 1.5S13.5 12 12 12s-2.5.5-2.5 1.5S10.5 15 12 15s2.5-.5 2.5-1.5"/>
+                      </svg>
+                    </span>
+                    <span class="text-[13px] font-semibold text-white/95">Owes</span>
+                  </div>
+
+                  <div class="my-1 z-10">
+                    <div class="flex items-center gap-1 text-[11px] font-medium text-white/60">
+                      <svg class="w-3.5 h-3.5 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10m0 0V9m0 8H9"/>
+                      </svg>
+                      <span>-20.5%</span>
+                    </div>
+                    <p id="statOwesVal" class="text-[19px] font-bold text-white tracking-tight mt-0.5">
+                      9.230,00
+                    </p>
+                  </div>
+
+                  <!-- 1:1 Smooth Descending Multi-Peak SVG Wave Chart in Amber Gold -->
+                  <div class="h-14 -mx-4 -mb-4 relative">
+                    <svg viewBox="0 0 200 65" class="w-full h-full overflow-visible" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="owesGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.38"/>
+                          <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.02"/>
+                        </linearGradient>
+                      </defs>
+                      <path d="M 0,34 Q 12,26 22,29 T 40,14 T 58,28 T 76,20 T 96,35 T 116,32 T 136,42 T 156,36 T 176,48 T 200,45 L 200,65 L 0,65 Z" fill="url(#owesGrad)"/>
+                      <path class="wave-path" d="M 0,34 Q 12,26 22,29 T 40,14 T 58,28 T 76,20 T 96,35 T 116,32 T 136,42 T 156,36 T 176,48 T 200,45" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+            <!-- 2. TRANSACTIONS HISTORY CARD (Full Interactive CRUD + 1:1 Table Layout) -->
+            <section id="transactionsSectionCard" class="bg-canvas-card rounded-[28px] p-5 flex-1 flex flex-col justify-between">
+              
+              <!-- Card Header Row -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-[16px] font-semibold text-slate-900 leading-snug">Transactions history</h2>
+                    <span id="activeFilterChip" class="hidden text-[10px] font-bold bg-indigo-100 text-brand-primary px-2.5 py-0.5 rounded-full"></span>
+                  </div>
+                  <p class="text-[12px] text-slate-400 mt-0.5">Track your history.</p>
+                </div>
+
+                <!-- Right Controls: Bulk Delete (when selected) & 1:1 Circular Sliders Button -->
+                <div class="flex items-center gap-2">
+                  <button id="bulkDeleteBtn" onclick="confirmBulkDelete()" class="hidden px-3 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-semibold items-center gap-1.5 shadow-sm saas-transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span id="bulkDeleteCount">Delete (0)</span>
+                  </button>
+
+                  <!-- 1:1 Circular Sliders Button -->
+                  <button onclick="toggleFilterToolbar()" class="w-9 h-9 rounded-full bg-white hover:bg-indigo-50 text-slate-700 hover:text-brand-primary shadow-pill flex items-center justify-center saas-transition" title="Search & Filter Transactions">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" d="M4 8h9M17 8h3M4 16h3M11 16h9"/>
+                      <circle cx="15" cy="8" r="2"/>
+                      <circle cx="9" cy="16" r="2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Inner White Table Container -->
+              <div class="bg-white rounded-[24px] px-4 sm:px-5 py-3.5 mt-3.5 shadow-sm overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr class="border-b border-slate-100 text-[11.5px] font-medium text-slate-400 select-none">
+                      <th scope="col" class="pb-2.5 pr-2 w-7">
+                        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="rounded border-slate-300 text-brand-primary focus:ring-brand-primary cursor-pointer" title="Select all visible rows"/>
+                      </th>
+                      <th scope="col" onclick="sortTransactions('name')" class="pb-2.5 cursor-pointer hover:text-slate-700 saas-transition">
+                        <div class="flex items-center gap-1">
+                          <span>Name</span>
+                          <span id="sort-name" class="text-[10px]"></span>
+                        </div>
+                      </th>
+                      <th scope="col" onclick="sortTransactions('id')" class="pb-2.5 cursor-pointer hover:text-slate-700 saas-transition">
+                        <div class="flex items-center gap-1">
+                          <span>ID</span>
+                          <span id="sort-id" class="text-[10px]"></span>
+                        </div>
+                      </th>
+                      <th scope="col" onclick="sortTransactions('status')" class="pb-2.5 cursor-pointer hover:text-slate-700 saas-transition">
+                        <div class="flex items-center gap-1">
+                          <span>Status</span>
+                          <span id="sort-status" class="text-[10px]"></span>
+                        </div>
+                      </th>
+                      <th scope="col" onclick="sortTransactions('date')" class="pb-2.5 cursor-pointer hover:text-slate-700 saas-transition">
+                        <div class="flex items-center gap-1">
+                          <span>Date</span>
+                          <span id="sort-date" class="text-[10px]"></span>
+                        </div>
+                      </th>
+                      <th scope="col" onclick="sortTransactions('amount')" class="pb-2.5 text-right cursor-pointer hover:text-slate-700 saas-transition">
+                        <div class="flex items-center justify-end gap-1">
+                          <span>Amount</span>
+                          <span id="sort-amount" class="text-[10px]"></span>
+                        </div>
+                      </th>
+                      <th scope="col" class="pb-2.5 text-right w-20">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactionsTableBody" class="divide-y divide-slate-50 text-[13px]">
+                    <!-- Populated dynamically via JS -->
+                  </tbody>
+                </table>
+
+                <!-- Compact Pagination & Summary Footer -->
+                <div class="pt-3 mt-1 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                  <div class="flex items-center gap-2">
+                    <span id="paginationInfo">Showing 1–2 of 6</span>
+                    <button onclick="toggleRowsPerPage()" id="rowsPerPageBtn" class="text-brand-primary font-semibold hover:underline">
+                      (Show All)
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="changePage(-1)" id="prevPageBtn" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-brand-primary font-semibold text-slate-600 disabled:opacity-40 saas-transition">
+                      Prev
+                    </button>
+                    <span id="pageIndicator" class="font-semibold text-slate-700 px-1.5">1 / 3</span>
+                    <button onclick="changePage(1)" id="nextPageBtn" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 hover:text-brand-primary font-semibold text-slate-600 disabled:opacity-40 saas-transition">
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </section>
+
+          </div>
+
+        </div>
+
+        <!-- ===============================================================
+             SLIDEBAR RAIL MODULE 1: SMART SEARCH & COMMAND EXPLORER (Icon 1)
+             =============================================================== -->
+        <section id="railSearchModule" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Global Smart Search & Command Explorer</h2>
+                <p class="text-xs text-slate-500">Instant cross-module search across Transactions, Wallets, Shared Pools, Scheduled Bills, and Watchlist.</p>
+              </div>
+              <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm hover:text-brand-primary">
+                ← Back to 1:1 Dashboard
+              </button>
+            </div>
+
+            <div class="relative mb-5">
+              <svg class="w-5 h-5 text-brand-primary absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input
+                type="text"
+                id="explorerSearchInput"
+                oninput="renderExplorerResults()"
+                placeholder="Type to search 'Guy Hawkins', '#1298970', 'Vault', 'AWS', 'S&P 500'..."
+                class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-primary"
+              />
+            </div>
+
+            <div id="explorerResultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Populated dynamically via renderExplorerResults() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDEBAR RAIL MODULE 2: SHARED LEDGER & TEAM SPLIT POOLS (Icon 2)
+             =============================================================== -->
+        <section id="railSharedModule" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Shared Ledger & Team Split Pools</h2>
+                <p class="text-xs text-slate-500">Collaborate on shared investment pools and settle split invoices directly into Contributions & Owes.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="promptAddSharedPool()" class="bg-brand-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm saas-transition">
+                  + New Shared Pool
+                </button>
+                <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                  ← Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- Add Shared Pool Inline Form -->
+            <form id="sharedPoolForm" onsubmit="saveSharedPool(event)" class="hidden bg-white rounded-[22px] p-4 mb-4 border border-indigo-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pool / Split Title *</label>
+                <input type="text" id="poolTitleInput" required placeholder="e.g. Q2 Venture Syndicate" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Partner / Co-Owner *</label>
+                <input type="text" id="poolPartnerInput" required placeholder="e.g. Tengen Partners" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Your Share (USD) *</label>
+                <input type="number" step="0.01" min="1" id="poolAmountInput" required placeholder="450.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold">Create Pool</button>
+                <button type="button" onclick="document.getElementById('sharedPoolForm').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-semibold">Cancel</button>
+              </div>
+            </form>
+
+            <div id="sharedPoolsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Populated dynamically via renderSharedPools() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDEBAR RAIL MODULE 3: FINANCIAL CALENDAR & RECURRING BILLS (Icon 3)
+             =============================================================== -->
+        <section id="railCalendarModule" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Financial Calendar & Recurring Bills (May 2024)</h2>
+                <p class="text-xs text-slate-500">Schedule upcoming obligations. Clicking "Pay Now" records the payment in Transactions History.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="document.getElementById('addBillForm').classList.toggle('hidden')" class="bg-brand-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm saas-transition">
+                  + Schedule Bill
+                </button>
+                <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                  ← Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Add Bill Form -->
+            <form id="addBillForm" onsubmit="saveScheduledBill(event)" class="hidden bg-white rounded-[22px] p-4 mb-5 border border-indigo-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bill / Vendor Name *</label>
+                <input type="text" id="billTitleInput" required placeholder="e.g. AWS Cloud Cluster" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Day of May (1-31) *</label>
+                <input type="number" min="1" max="31" id="billDayInput" required placeholder="24" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Amount (USD) *</label>
+                <input type="number" step="0.01" min="1" id="billAmountInput" required placeholder="129.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold">Save Bill</button>
+                <button type="button" onclick="document.getElementById('addBillForm').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-semibold">Cancel</button>
+              </div>
+            </form>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Interactive May 2024 Calendar Grid -->
+              <div class="lg:col-span-5 bg-white rounded-[22px] p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold text-slate-900">May 2024 Schedule</span>
+                  <span class="text-[11px] font-semibold text-brand-primary bg-indigo-50 px-2.5 py-0.5 rounded-full">Active Month</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1.5">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Scheduled Bills List -->
+              <div class="lg:col-span-7 bg-white rounded-[22px] p-4 shadow-sm flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Upcoming & Settled Recurring Bills</h3>
+                  <div id="scheduledBillsList" class="divide-y divide-slate-100">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDEBAR RAIL MODULE 4: STARRED & ASSET WATCHLIST (Icon 4)
+             =============================================================== -->
+        <section id="railWatchlistModule" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Starred Ledger & Investment Watchlist</h2>
+                <p class="text-xs text-slate-500">Track bookmarked high-priority transactions and target asset allocations.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="document.getElementById('addWatchlistForm').classList.toggle('hidden')" class="bg-brand-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm saas-transition">
+                  + Add Watchlist Target
+                </button>
+                <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                  ← Dashboard
+                </button>
+              </div>
+            </div>
+
+            <!-- Add Watchlist Asset Form -->
+            <form id="addWatchlistForm" onsubmit="saveWatchlistItem(event)" class="hidden bg-white rounded-[22px] p-4 mb-5 border border-indigo-100 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Asset / Fund Name *</label>
+                <input type="text" id="watchNameInput" required placeholder="e.g. Nasdaq-100 AI ETF" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ticker / Symbol *</label>
+                <input type="text" id="watchTickerInput" required placeholder="QQQM" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs uppercase"/>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Target Allocation ($) *</label>
+                <input type="number" step="100" min="100" id="watchTargetInput" required placeholder="50000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"/>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold">Add Target</button>
+                <button type="button" onclick="document.getElementById('addWatchlistForm').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-semibold">Cancel</button>
+              </div>
+            </form>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Left: Investment Watchlist Targets -->
+              <div class="bg-white rounded-[22px] p-5 shadow-sm">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Portfolio Watchlist & Targets</h3>
+                <div id="watchlistItemsContainer" class="space-y-3">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+
+              <!-- Right: Bookmarked / Starred Transactions -->
+              <div class="bg-white rounded-[22px] p-5 shadow-sm">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Starred Transactions (★)</h3>
+                <div id="starredTransactionsList" class="divide-y divide-slate-100">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SLIDEBAR RAIL MODULE 5: SECURITY VAULT & AUDIT LOG (Icon 5)
+             =============================================================== -->
+        <section id="railSecurityModule" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">HeroesIQ Security Vault & Live Audit Log</h2>
+                <p class="text-xs text-slate-500">Configure zero-trust controls, transfer limits, and inspect real-time CRUD security events.</p>
+              </div>
+              <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                ← Back to 1:1 Dashboard
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Security Controls -->
+              <div class="lg:col-span-5 bg-white rounded-[22px] p-5 shadow-sm space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Vault Protection Score</p>
+                    <p class="text-[11px] text-slate-400">AES-256 Hardware Enclave</p>
+                  </div>
+                  <span id="securityScoreBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-brand-emerald text-xs font-bold">98 / 100</span>
+                </div>
+
+                <div class="space-y-3" id="securityTogglesContainer">
+                  <!-- Populated via JS -->
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                  <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+                    <span>Daily Outgoing Limit</span>
+                    <span id="securityLimitLabel" class="text-brand-primary font-bold">$25,000</span>
+                  </div>
+                  <input type="range" min="5000" max="100000" step="5000" id="securityLimitSlider" oninput="updateSecurityLimit(this.value)" class="w-full accent-brand-primary cursor-pointer"/>
+                </div>
+              </div>
+
+              <!-- Live Security Audit Log -->
+              <div class="lg:col-span-7 bg-white rounded-[22px] p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Real-Time Security Audit Log</h3>
+                    <button onclick="clearSecurityLogs()" class="text-[11px] font-semibold text-brand-primary hover:underline">Clear Log</button>
+                  </div>
+                  <div id="securityAuditList" class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             DEDICATED SPA SUB-VIEWS (Wallets Vault View & Settings View)
+             =============================================================== -->
+        <!-- WALLETS SUB-VIEW -->
+        <section id="walletsSubView" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Multi-Currency Vaults & Virtual Cards</h2>
+                <p class="text-xs text-slate-500">Issue new cards, freeze/unfreeze spending, or top up liquidity across your HeroesIQ accounts.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openAddCardModal('wallet')" class="bg-brand-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-full text-xs font-semibold shadow-sm saas-transition">
+                  + Issue New Card / Wallet
+                </button>
+                <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                  ← Dashboard
+                </button>
+              </div>
+            </div>
+            <div id="walletsCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Dynamically rendered from appState.wallets -->
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS SUB-VIEW -->
+        <section id="settingsSubView" class="hidden space-y-5 animate-stagger-1 pb-6">
+          <div class="bg-canvas-card rounded-[28px] p-6">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Workspace & Profile Preferences</h2>
+                <p class="text-xs text-slate-500">Customize your HeroesIQ greeting, benchmarks, and persistent storage.</p>
+              </div>
+              <button onclick="openRailModule('dashboard')" class="px-4 py-2 rounded-full bg-white text-xs font-semibold text-slate-700 shadow-sm">
+                ← Back to 1:1 Dashboard
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="bg-white rounded-[22px] p-5 space-y-4 shadow-sm">
+                <div class="flex items-center gap-4">
+                  <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" alt="Profile" class="w-14 h-14 rounded-full object-cover ring-2 ring-brand-primary/20"/>
+                  <div>
+                    <h3 id="settingsProfileNameTitle" class="text-sm font-bold text-slate-900">Uzui Tengen</h3>
+                    <p class="text-xs text-slate-400">Principal Portfolio Architect • uzui@heroesiq.io</p>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Dashboard Greeting Name</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="settingUserNameInput" value="Uzui" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+                    <button onclick="saveUserNameSetting()" class="px-4 py-2 rounded-xl bg-brand-primary text-white text-xs font-semibold hover:bg-indigo-700 saas-transition">
+                      Save
+                    </button>
+                  </div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-600">Restore Feedback Banner Card</span>
+                  <button onclick="restoreBusinessPrompt()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-xs font-semibold text-brand-primary">Restore Card</button>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-[22px] p-5 flex flex-col justify-between shadow-sm">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">LocalStorage Data Persistence</h3>
+                  <p class="text-xs text-slate-400 mt-1">All transactions, wallets, shared pools, scheduled bills, watchlist targets, and audit logs are synced automatically.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-4">
+                  <button onclick="exportFullJSON()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold saas-transition">
+                    Export Full JSON
+                  </button>
+                  <button onclick="resetToDefaultData()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-brand-rose text-xs font-semibold saas-transition">
+                    Reset to Default 1:1 Data
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: DUAL-TAB "+ ADD CARD" MODAL (Tab 1: Transaction | Tab 2: Wallet Card)
+       ===================================================================== -->
+  <div id="transactionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[28px] max-w-lg w-full p-6 shadow-2xl border border-slate-100 animate-stagger-1">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Add to HeroesIQ</h3>
+          <p class="text-xs text-slate-400">Record a transaction or issue a new wallet card.</p>
+        </div>
+        <button onclick="closeTransactionModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          ✕
+        </button>
+      </div>
+
+      <!-- Dual Mode Switcher Pills -->
+      <div id="modalModeTabs" class="grid grid-cols-2 gap-1.5 bg-canvas-shell p-1 rounded-2xl mt-3">
+        <button type="button" id="tabBtnTransaction" onclick="switchAddModalTab('transaction')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm saas-transition">
+          + Ledger Transaction
+        </button>
+        <button type="button" id="tabBtnWallet" onclick="switchAddModalTab('wallet')" class="py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 saas-transition">
+          + New Wallet Card
+        </button>
+      </div>
+
+      <!-- FORM A: CREATE / EDIT TRANSACTION -->
+      <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4 mt-4">
+        <input type="hidden" id="editRecordInternalId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Counterparty / Full Name *</label>
+            <input type="text" id="formName" required placeholder="e.g. Guy Hawkins" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transaction ID *</label>
+            <input type="text" id="formTxId" required placeholder="e.g. #1298970" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Flow Type *</label>
+            <select id="formFlowType" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="expense">Expense (-$)</option>
+              <option value="income">Income (+$)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (USD) *</label>
+            <input type="number" step="0.01" min="0.01" id="formAmount" required placeholder="23.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
+            <select id="formStatus" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="Completed">Completed</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Activity Stream</label>
+            <select id="formCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="Receipts">Receipts</option>
+              <option value="Contributions">Contributions</option>
+              <option value="Owes">Owes</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Transaction Date *</label>
+            <input type="text" id="formDate" required placeholder="May 29, 2024" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Avatar Photo URL (or pick HD preset)</label>
+          <div class="flex items-center gap-2 mb-2">
+            <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80')" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-brand-primary">
+              <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=160&q=80" class="w-full h-full object-cover" alt="Preset 1"/>
+            </button>
+            <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80')" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-brand-primary">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&q=80" class="w-full h-full object-cover" alt="Preset 2"/>
+            </button>
+            <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80')" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-brand-primary">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80" class="w-full h-full object-cover" alt="Preset 3"/>
+            </button>
+            <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80')" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-brand-primary">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80" class="w-full h-full object-cover" alt="Preset 4"/>
+            </button>
+            <input type="url" id="formAvatar" placeholder="https://images.unsplash.com/..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTransactionModal()" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 saas-transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-brand-primary hover:bg-indigo-700 text-xs font-semibold text-white shadow-indigo-glow saas-transition">
+            Save Transaction
+          </button>
+        </div>
+      </form>
+
+      <!-- FORM B: ISSUE NEW WALLET / VIRTUAL CARD -->
+      <form id="walletCardForm" onsubmit="saveNewWalletCard(event)" class="hidden space-y-4 mt-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Card / Vault Label *</label>
+          <input type="text" id="walletNameInput" required placeholder="e.g. Venture Capital Reserve" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Balance (USD) *</label>
+            <input type="number" step="10" min="0" id="walletBalanceInput" required placeholder="15000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Stream</label>
+            <select id="walletStreamInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-primary">
+              <option value="Receipts • Primary">Receipts • Primary</option>
+              <option value="Contributions • Staked">Contributions • Staked</option>
+              <option value="Owes • Credit Line">Owes • Credit Line</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTransactionModal()" class="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+            Cancel
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-full bg-brand-primary hover:bg-indigo-700 text-xs font-semibold text-white shadow-indigo-glow">
+            Issue Card
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: DELETE CONFIRMATION DIALOG
+       ===================================================================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[26px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center animate-stagger-1">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-brand-rose flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Delete Transaction?</h3>
+      <p id="deleteConfirmText" class="text-xs text-slate-500 mt-1">
+        This action will permanently remove the record and update your dashboard totals.
+      </p>
+      <div class="mt-5 flex items-center justify-center gap-2.5">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 saas-transition">
+          Cancel
+        </button>
+        <button id="confirmDeleteActionBtn" class="flex-1 py-2.5 rounded-full bg-brand-rose hover:bg-rose-600 text-xs font-semibold text-white shadow-sm saas-transition">
+          Confirm Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: BOTTOM-LEFT RAIL SESSION SWITCHER & PIN LOCK MODAL
+       ===================================================================== -->
+  <div id="sessionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[28px] max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-stagger-1">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Workspace & Session Control</h3>
+          <p class="text-xs text-slate-400">Switch active portfolio or lock your terminal.</p>
+        </div>
+        <button onclick="closeSessionModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">✕</button>
+      </div>
+
+      <div class="my-4 space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Switch Active Portfolio Profile</p>
+        <button onclick="switchPortfolioProfile('Uzui', 'Principal Workspace')" class="w-full flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-brand-primary bg-slate-50/60 text-left saas-transition">
+          <div class="flex items-center gap-3">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" class="w-9 h-9 rounded-full object-cover" alt="Uzui"/>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Uzui Tengen (Default 1:1)</p>
+              <p class="text-[10px] text-slate-400">Principal Portfolio • $157.8k Net</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-bold text-brand-primary bg-indigo-50 px-2.5 py-0.5 rounded-full">Active</span>
+        </button>
+
+        <button onclick="switchPortfolioProfile('Heroes Corp', 'Corporate Treasury')" class="w-full flex items-center justify-between p-3 rounded-2xl border border-slate-100 hover:border-brand-primary text-left saas-transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-brand-dark text-white flex items-center justify-center font-bold text-xs">HC</div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Heroes Corp Treasury</p>
+              <p class="text-[10px] text-slate-400">Institutional Multi-Sig • $480.0k</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400">Switch →</span>
+        </button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+        <button onclick="resetToDefaultData(); closeSessionModal();" class="flex-1 py-2.5 px-3 rounded-full bg-rose-50 hover:bg-rose-100 text-brand-rose text-xs font-semibold saas-transition">
+          Reset 1:1 Demo Data
+        </button>
+        <button onclick="exportFullJSON(); closeSessionModal();" class="flex-1 py-2.5 px-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold saas-transition">
+          Backup JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: FEEDBACK PULSE RATING MODAL (Triggered by Bottom-Left Card)
+       ===================================================================== -->
+  <div id="feedbackPulseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-[28px] max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center animate-stagger-1">
+      <h3 class="text-base font-bold text-slate-900">How is your business management going?</h3>
+      <p class="text-xs text-slate-400 mt-1">Rate your cashflow velocity & HeroesIQ experience this week.</p>
+      <div class="flex items-center justify-center gap-2 my-5">
+        <button onclick="submitPulseRating(1)" class="w-10 h-10 rounded-full bg-canvas-shell hover:bg-amber-100 text-lg saas-transition">1★</button>
+        <button onclick="submitPulseRating(2)" class="w-10 h-10 rounded-full bg-canvas-shell hover:bg-amber-100 text-lg saas-transition">2★</button>
+        <button onclick="submitPulseRating(3)" class="w-10 h-10 rounded-full bg-canvas-shell hover:bg-amber-100 text-lg saas-transition">3★</button>
+        <button onclick="submitPulseRating(4)" class="w-10 h-10 rounded-full bg-canvas-shell hover:bg-amber-100 text-lg saas-transition">4★</button>
+        <button onclick="submitPulseRating(5)" class="w-10 h-10 rounded-full bg-brand-amber text-white font-bold text-xs shadow-sm saas-transition">5★</button>
+      </div>
+      <button onclick="document.getElementById('feedbackPulseModal').classList.add('hidden'); document.getElementById('feedbackPulseModal').classList.remove('flex');" class="w-full py-2 rounded-full bg-slate-100 text-xs font-semibold text-slate-600">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SLIDE-OVER DRAWER: ADVISOR MESSAGES INBOX (Interactive Reply Thread)
+       ===================================================================== -->
+  <div id="messagesDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/30 backdrop-blur-sm justify-end">
+    <div class="bg-white w-full max-w-sm h-full p-6 flex flex-col justify-between shadow-2xl animate-stagger-1">
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Advisor & Counterparty Inbox</h3>
+            <p class="text-xs text-slate-400">Encrypted HeroesIQ messaging</p>
+          </div>
+          <button onclick="closeMessagesModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">✕</button>
+        </div>
+
+        <div id="messagesThreadList" class="my-4 space-y-3 overflow-y-auto flex-1 pr-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Reply Box -->
+      <form onsubmit="sendAdvisorMessage(event)" class="pt-3 border-t border-slate-100 flex gap-2">
+        <input type="text" id="advisorReplyInput" required placeholder="Write a message to your advisor..." class="flex-1 px-3.5 py-2.5 rounded-full bg-canvas-shell text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary"/>
+        <button type="submit" class="px-4 py-2.5 rounded-full bg-brand-primary text-white text-xs font-semibold shadow-indigo-glow">
+          Send
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER
+       ===================================================================== -->
+  <!-- Disclosure: data demo, bukan aplikasi keuangan sungguhan -->
+  <div id="demoDisclosure" class="fixed top-3 left-1/2 -translate-x-1/2 z-[55] max-w-[92%] sm:max-w-md bg-slate-900/90 text-white text-[11px] sm:text-xs font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-2 backdrop-blur-sm" role="note">
+    <span class="w-2 h-2 rounded-full bg-brand-amber shrink-0"></span>
+    <span>Demo antarmuka — data tersimpan lokal di peramban Anda (localStorage), bukan akun keuangan sungguhan.</span>
+    <button type="button" onclick="document.getElementById('demoDisclosure').remove()" class="ml-1 w-5 h-5 rounded-full hover:bg-white/20 flex items-center justify-center shrink-0" title="Tutup" aria-label="Tutup pemberitahuan demo">✕</button>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC (1:1 Visual Data + Full Slidebar Modules + Full CRUD)
+       ===================================================================== -->
+  <script src="./assets/js/app.js" defer></script>
+</body>
+</html>
