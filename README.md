@@ -1,5 +1,7 @@
 # HeroesIQ Financial Dashboard
 
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+
 Template frontend dashboard keuangan berbasis HTML, Tailwind CSS, dan JavaScript. Tampilan dan interaksi demo berjalan di browser, tanpa backend atau framework aplikasi.
 
 ## Preview
