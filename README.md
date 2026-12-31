@@ -4,7 +4,9 @@ Template frontend dashboard keuangan berbasis HTML, Tailwind CSS, dan JavaScript
 
 ## Preview
 
-![Preview HeroesIQ Financial Dashboard](docs/images/dashboard-preview.png)
+**[Buka demo HeroesIQ](https://laluarifta.github.io/heroesiq_financial_dashboard/)** — pilih **Activity** untuk melihat riwayat transaksi contoh.
+
+[![Preview HeroesIQ Financial Dashboard](docs/images/dashboard-preview.png)](https://laluarifta.github.io/heroesiq_financial_dashboard/)
 
 ## Menjalankan lokal
 
